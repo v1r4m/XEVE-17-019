@@ -1,0 +1,19 @@
+# Local reproduction lab. Bound to 127.0.0.1 only. Do not expose it publicly.
+#   xe-1-4-5-5   http://127.0.0.1:8201   injectable (old query builder)
+#   xe-1-5-1-10  http://127.0.0.1:8202   injectable (last vulnerable version)
+services:
+  xe-1-4-5-5:
+    build: { context: ./lab, args: { XE_REF: e6e93c40a94e7015e7a8a66e71e4198e617e25e3 } }
+    ports: ["127.0.0.1:8201:80"]
+    environment: { INSTALL: "14", DB_NAME: xe1455, DB_ROOT_PASSWORD: lab }
+    depends_on: [db]
+  xe-1-5-1-10:
+    build: { context: ./lab, args: { XE_REF: 9c079664bf962e48e314277a974156a7a90737c2 } }
+    ports: ["127.0.0.1:8202:80"]
+    environment: { INSTALL: "15", DB_NAME: xe15110, DB_ROOT_PASSWORD: lab }
+    depends_on: [db]
+  db:
+    image: mysql:5.5
+    platform: linux/amd64
+    command: ["--character-set-server=utf8", "--collation-server=utf8_general_ci"]
+    environment: { MYSQL_ROOT_PASSWORD: lab }
